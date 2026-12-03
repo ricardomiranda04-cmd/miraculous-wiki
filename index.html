@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Miraculous Wiki — Enciclopédia</title>
+<style>
+:root{--bg:#100e1a;--panel:#1d192b;--panel2:#262037;--line:#40364f;--pink:#ff547d;--gold:#e9bd62;--text:#f7f2fb;--muted:#b9afc7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#28162d 0,#100e1a 48%);color:var(--text);font-family:Arial,sans-serif}
+header{padding:36px 18px 28px;text-align:center;background:linear-gradient(120deg,#8c1238,#26112f 65%,#11101c);border-bottom:1px solid #704057}
+header .eyebrow{letter-spacing:4px;color:#ffd4df;font-size:11px;font-weight:bold}
+header h1{font-size:clamp(30px,6vw,52px);margin:10px 0 8px}header p{color:#f4dce5;margin:0}
+.wrap{max-width:1150px;margin:auto;padding:22px 16px 60px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 20px}
+input,select,textarea{background:#12101c;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:12px;font:inherit;width:100%}
+.toolbar input{flex:1;min-width:190px}.toolbar select{width:auto;min-width:165px}
+button{border:0;border-radius:9px;padding:11px 15px;font-weight:bold;cursor:pointer}
+.primary{background:var(--pink);color:white}.secondary{background:var(--gold);color:#211729}.danger{background:#6f263e;color:white}.ghost{background:#342b43;color:white}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:5px 0 14px}
+.tab{white-space:nowrap;background:#282236;color:#d9cfe4;border:1px solid var(--line)}.tab.active{background:#a51e4b;color:white;border-color:#e45a83}
+.section-head{display:flex;justify-content:space-between;gap:12px;align-items:end;flex-wrap:wrap;margin:18px 0}
+.section-head h2{margin:0;font-size:25px}.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:15px}
+.card{background:linear-gradient(160deg,#272137,#191625);border:1px solid var(--line);border-radius:15px;padding:16px;min-width:0}
+.card .symbol{height:112px;border-radius:10px;background:#151220;display:grid;place-items:center;color:#e6c8d3;font-size:40px;margin-bottom:12px;overflow:hidden}
+.card img{width:100%;height:112px;object-fit:contain;background:#151220;border-radius:10px;margin-bottom:12px}
+.card h3{margin:4px 0 12px;color:#ff8ca8;font-size:19px}.card p{font-size:13px;line-height:1.5;color:#e1d9e9;margin:6px 0}
+.card b{color:#f2c96f}.card-actions{display:flex;gap:7px;margin-top:14px;flex-wrap:wrap}.card-actions button{font-size:12px;padding:9px 11px}
+.empty{padding:35px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
+.formbox{display:none;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;margin:18px 0}
+.formbox.open{display:block}.formbox h2{margin-top:0}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.field label{display:block;color:#f2bfd0;font-size:12px;margin:0 0 6px}.field.full{grid-column:1/-1}.field textarea{min-height:80px;resize:vertical}
+.form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.note{background:#211c2d;border-left:3px solid var(--gold);padding:12px 14px;border-radius:7px;color:#d9d0e3;font-size:13px;line-height:1.5;margin:18px 0}
+footer{text-align:center;color:#82788e;padding:24px;font-size:12px}
+@media(max-width:600px){header{padding-top:28px}.toolbar select{width:100%}.section-head{align-items:start}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">ENCICLOPÉDIA DO UNIVERSO</div>
+  <h1>🐞 MIRACULOUS WIKI 🐈‍⬛</h1>
+  <p>Kwamis, joias mágicas, portadores, poderes e muito mais.</p>
+</header>
+<main class="wrap">
+  <div class="note">Edite livremente esta enciclopédia: adicione, altere ou exclua registros. As alterações ficam salvas neste navegador. Para não perder seus dados, use a opção <b>Exportar backup</b>.</div>
+  <div class="toolbar">
+    <input id="search" placeholder="Pesquisar por nome, poder, kwami ou portador..." oninput="render()">
+    <select id="filter" onchange="render()">
+      <option value="Todos">Todas as categorias</option>
+      <option>Miraculous</option><option>Kwamis</option><option>Portadores</option>
+      <option>Caixas mágicas</option><option>Transformações</option><option>Miraculous brasileiros</option>
+    </select>
+    <button class="primary" onclick="newEntry()">＋ Novo registro</button>
+    <button class="secondary" onclick="exportBackup()">Exportar backup</button>
+    <button class="ghost" onclick="document.getElementById('importFile').click()">Importar backup</button>
+    <input id="importFile" type="file" accept="application/json" hidden onchange="importBackup(event)">
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-cat="Todos" onclick="setCategory('Todos',this)">Tudo</button>
+    <button class="tab" data-cat="Miraculous" onclick="setCategory('Miraculous',this)">Joias Miraculous</button>
+    <button class="tab" data-cat="Kwamis" onclick="setCategory('Kwamis',this)">Kwamis</button>
+    <button class="tab" data-cat="Portadores" onclick="setCategory('Portadores',this)">Portadores</button>
+    <button class="tab" data-cat="Caixas mágicas" onclick="setCategory('Caixas mágicas',this)">Caixas mágicas</button>
+    <button class="tab" data-cat="Transformações" onclick="setCategory('Transformações',this)">Transformações</button>
+    <button class="tab" data-cat="Miraculous brasileiros" onclick="setCategory('Miraculous brasileiros',this)">Brasil 🇧🇷</button>
+  </nav>
+
+  <section class="formbox" id="editor">
+    <h2 id="formTitle">Novo registro</h2>
+    <input type="hidden" id="editId">
+    <div class="fields">
+      <div class="field"><label>Categoria</label><select id="category"><option>Miraculous</option><option>Kwamis</option><option>Portadores</option><option>Caixas mágicas</option><option>Transformações</option><option>Miraculous brasileiros</option></select></div>
+      <div class="field"><label>Nome / título *</label><input id="name" placeholder="Ex.: Miraculous da Joaninha"></div>
+      <div class="field"><label>Animal ou símbolo</label><input id="animal" placeholder="Ex.: Joaninha"></div>
+      <div class="field"><label>Kwami</label><input id="kwami" placeholder="Ex.: Tikki"></div>
+      <div class="field"><label>Conceito</label><input id="concept" placeholder="Ex.: Criação"></div>
+      <div class="field"><label>Poder / habilidade</label><input id="power" placeholder="Ex.: Lucky Charm"></div>
+      <div class="field"><label>Arma / joia</label><input id="weapon" placeholder="Ex.: Ioiô / brincos"></div>
+      <div class="field"><label>Portador</label><input id="holder" placeholder="Nome do portador"></div>
+      <div class="field"><label>Frase de transformação</label><input id="phrase" placeholder="Ex.: Tikki, spots on!"></div>
+      <div class="field"><label>Imagem (URL)</label><input id="image" placeholder="https://..."></div>
+      <div class="field full"><label>Descrição / observações</label><textarea id="description" placeholder="Conte a história, detalhes, limitações ou curiosidades..."></textarea></div>
+    </div>
+    <div class="form-actions"><button class="primary" onclick="saveEntry()">Salvar registro</button><button class="ghost" onclick="closeEditor()">Cancelar</button></div>
+    <div class="muted">* O nome é obrigatório. Os demais campos podem ficar em branco.</div>
+  </section>
+
+  <div class="section-head"><div><h2 id="sectionTitle">Todos os registros</h2><div class="muted" id="count"></div></div></div>
+  <div class="grid" id="cards"></div>
+</main>
+<footer>Miraculous Wiki • Projeto de fã, não oficial.</footer>
+<script>
+const starter = [
+ {id:"seed1",category:"Miraculous",name:"Miraculous da Joaninha",animal:"Joaninha",kwami:"Tikki",concept:"Criação",power:"Lucky Charm",weapon:"Ioiô / brincos",holder:"Marinette Dupain-Cheng",phrase:"Tikki, spots on!",image:"",description:"O poder da criação manifesta um objeto que ajuda o portador a encontrar uma solução para o desafio."},
+ {id:"seed2",category:"Miraculous",name:"Miraculous do Gato",animal:"Gato",kwami:"Plagg",concept:"Destruição",power:"Cataclysm",weapon:"Bastão / anel",holder:"Adrien Agreste",phrase:"Plagg, claws out!",image:"",description:"O Cataclysm concede o poder de destruição por meio do toque."},
+ {id:"seed3",category:"Kwamis",name:"Tikki",animal:"Joaninha",kwami:"Tikki",concept:"Criação",power:"Concede o poder da Criação",weapon:"—",holder:"Associada ao Miraculous da Joaninha",phrase:"—",image:"",description:"Kwami ligado ao conceito da Criação."},
+ {id:"seed4",category:"Kwamis",name:"Plagg",animal:"Gato",kwami:"Plagg",concept:"Destruição",power:"Concede o poder da Destruição",weapon:"—",holder:"Associado ao Miraculous do Gato",phrase:"—",image:"",description:"Kwami ligado ao conceito da Destruição."},
+ {id:"seed5",category:"Miraculous brasileiros",name:"Meu Miraculous brasileiro",animal:"A definir",kwami:"A definir",concept:"A definir",power:"A definir",weapon:"A definir",holder:"A definir",phrase:"A definir",image:"",description:"Espaço para você criar um Miraculous original inspirado na fauna brasileira. Este registro é editável."}
+];
+let entries;
+try { entries=JSON.parse(localStorage.getItem("miraculousWikiData")) || starter; } catch(e){ entries=starter; }
+let activeCategory="Todos";
+const fields=["category","name","animal","kwami","concept","power","weapon","holder","phrase","image","description"];
+function persist(){localStorage.setItem("miraculousWikiData",JSON.stringify(entries));}
+function safe(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function setCategory(cat,btn){activeCategory=cat;document.getElementById("filter").value=cat;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b===btn));render();}
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const cat=document.getElementById("filter").value;
+ const filtered=entries.filter(e=>(cat==="Todos"||e.category===cat)&&fields.some(f=>String(e[f]||"").toLowerCase().includes(q)));
+ document.getElementById("sectionTitle").textContent=cat==="Todos"?"Todos os registros":cat;
+ document.getElementById("count").textContent=filtered.length+" registro(s)";
+ const root=document.getElementById("cards");
+ if(!filtered.length){root.innerHTML='<div class="empty">Nenhum registro encontrado. Experimente outra pesquisa ou crie um novo registro.</div>';return;}
+ root.innerHTML=filtered.map(e=>`
+ <article class="card">
+ ${e.image?`<img src="${safe(e.image)}" alt="${safe(e.name)}" onerror="this.style.display='none'">`:`<div class="symbol">✦</div>`}
+ <div class="muted">${safe(e.category)}</div><h3>${safe(e.name)}</h3>
+ ${line("Animal / símbolo",e.animal)}${line("Kwami",e.kwami)}${line("Conceito",e.concept)}
+ ${line("Poder",e.power)}${line("Arma / joia",e.weapon)}${line("Portador",e.holder)}
+ ${line("Transformação",e.phrase)}${e.description?`<p>${safe(e.description)}</p>`:""}
+ <div class="card-actions"><button class="secondary" onclick="editEntry('${e.id}')">Editar</button><button class="danger" onclick="deleteEntry('${e.id}')">Excluir</button></div>
+ </article>`).join("");
+}
+function line(label,value){return value?`<p><b>${label}:</b> ${safe(value)}</p>`:"";}
+function newEntry(){document.getElementById("formTitle").textContent="Adicionar registro";document.getElementById("editId").value="";fields.forEach(f=>document.getElementById(f).value="");document.getElementById("editor").classList.add("open");document.getElementById("editor").scrollIntoView({behavior:"smooth"});}
+function closeEditor(){document.getElementById("editor").classList.remove("open");}
+function editEntry(id){const e=entries.find(x=>x.id===id);if(!e)return;document.getElementById("formTitle").textContent="Editar registro";document.getElementById("editId").value=id;fields.forEach(f=>document.getElementById(f).value=e[f]||"");document.getElementById("editor").classList.add("open");document.getElementById("editor").scrollIntoView({behavior:"smooth"});}
+function saveEntry(){const obj={};fields.forEach(f=>obj[f]=document.getElementById(f).value.trim());if(!obj.name){alert("Preencha o nome do registro.");return;}const id=document.getElementById("editId").value;if(id){const i=entries.findIndex(e=>e.id===id);if(i>=0)entries[i]={...entries[i],...obj};}else{obj.id="item-"+Date.now()+"-"+Math.random().toString(16).slice(2);entries.unshift(obj);}persist();closeEditor();render();}
+function deleteEntry(id){if(!confirm("Tem certeza de que deseja excluir este registro?"))return;entries=entries.filter(e=>e.id!==id);persist();render();}
+function exportBackup(){const blob=new Blob([JSON.stringify(entries,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="backup-miraculous-wiki.json";a.click();URL.revokeObjectURL(url);}
+function importBackup(ev){const file=ev.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!Array.isArray(data))throw new Error();entries=data;persist();render();alert("Backup importado!");}catch(e){alert("Não foi possível importar. Confira se o arquivo é um backup válido.");}};reader.readAsText(file);ev.target.value="";}
+render();
+</script>
+</body>
+</html>
